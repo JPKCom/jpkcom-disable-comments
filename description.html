@@ -17,7 +17,9 @@ comments of type <code>note</code> and travel through the same REST
 routes, so the routes stay registered: a request for notes — the
 collection with <code>type=note</code>, or an existing note by its ID —
 is handed to WordPress, whose own permission checks decide who may read
-or write them; every other request on those routes gets the same
+or write them. From WordPress 7.2 on the same holds for emoji reactions
+to notes (<code>type=reaction</code>, or an existing reaction by its
+ID). Every other request on those routes gets the same
 <code>rest_no_route</code> 404 a missing route returns, including a
 note’s route whose <code>id</code> parameter names a different comment
 (<code>/wp/v2/comments/&lt;note ID&gt;?id=&lt;comment ID&gt;</code>, or

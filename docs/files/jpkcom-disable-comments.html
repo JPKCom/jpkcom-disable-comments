@@ -126,7 +126,7 @@
             <dt class="phpdocumentor-table-of-contents__entry -constant -public">
     <a class="" href="namespaces/default.html#constant_JPKCOM_DISABLE_COMMENTS_VERSION">JPKCOM_DISABLE_COMMENTS_VERSION</a>
     <span>
-        &nbsp;: mixed&nbsp;= &#039;1.0.13&#039;                            </span>
+        &nbsp;: mixed&nbsp;= &#039;1.0.14&#039;                            </span>
 </dt>
 
     </dl>
@@ -146,6 +146,13 @@
                                 &nbsp;: mixed    </span>
 </dt>
 <dd>Report comments and pings as closed in a REST post response.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_disable_comments_note_types">jpkcom_disable_comments_note_types()</a>
+    <span>
+                                &nbsp;: array&lt;int, string&gt;    </span>
+</dt>
+<dd>The comment types that belong to block-editor Notes.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_disable_comments_is_note_request">jpkcom_disable_comments_is_note_request()</a>
@@ -191,7 +198,7 @@
     <span class="phpdocumentor-signature__visibility">public</span>
         <span class="phpdocumentor-signature__type">mixed</span>
     <span class="phpdocumentor-signature__name">JPKCOM_DISABLE_COMMENTS_VERSION</span>
-    = <span class="phpdocumentor-signature__default-value">&#039;1.0.13&#039;</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;1.0.14&#039;</span>
 </code>
 
 
@@ -283,6 +290,62 @@ and this filter reports the field as closed regardless.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_disable_comments_note_types">
+        jpkcom_disable_comments_note_types()
+        <a href="namespaces/default.html#function_jpkcom_disable_comments_note_types" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="jpkcom-disable-comments.php"><a href="files/jpkcom-disable-comments.html">jpkcom-disable-comments.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">125</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">The comment types that belong to block-editor Notes.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_disable_comments_note_types</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;int, string&gt;</span></code>
+
+        <section class="phpdocumentor-description"><p><code class="prettyprint">note</code> since WordPress 6.9. WordPress 7.2 adds <code class="prettyprint">reaction</code>: an emoji
+reaction on a note, created with POST <code class="prettyprint">type=reaction</code> and removed with
+DELETE on its item route. Like notes, reactions are left out of every
+comment query that does not ask for them, of <code class="prettyprint">comment_count</code> and of the
+feeds, and core lets only users who can edit the post read or write them.
+Before 7.2 core has no such type, so it is not let through there.</p>
+</section>
+
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_disable_comments_note_types_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_disable_comments_note_types_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.0.14</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;int, string&gt;</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Comment types the REST gate and the query
+short-circuit let through.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_disable_comments_is_note_request">
         jpkcom_disable_comments_is_note_request()
         <a href="namespaces/default.html#function_jpkcom_disable_comments_is_note_request" class="headerlink"><i class="fas fa-link"></i></a>
@@ -291,7 +354,7 @@ and this filter reports the field as closed regardless.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="jpkcom-disable-comments.php"><a href="files/jpkcom-disable-comments.html">jpkcom-disable-comments.php</a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">146</span>
+    <span class="phpdocumentor-element-found-in__line">172</span>
 
     </aside>
 
@@ -303,14 +366,18 @@ and this filter reports the field as closed regardless.</p>
                     <span class="phpdocumentor-signature__name">jpkcom_disable_comments_is_note_request</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type"><abbr title="\WP_REST_Request">WP_REST_Request</abbr>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$request</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
 
         <section class="phpdocumentor-description"><p>Notes (core since 6.9) are comments of type <code class="prettyprint">note</code>, created and read
-through <code class="prettyprint">/wp/v2/comments</code>. A request counts as a note request when</p>
+through <code class="prettyprint">/wp/v2/comments</code>; since WordPress 7.2 their reactions (type
+<code class="prettyprint">reaction</code>) go through the same routes. The types come from
+<code class="prettyprint">jpkcom_disable_comments_note_types()</code>. A request counts as a note request
+when</p>
 <ul>
-<li>it targets the collection route and its <code class="prettyprint">type</code> parameter is exactly
-<code class="prettyprint">note</code> - the same strict comparison core's controller makes
-(<code class="prettyprint">'note' === $request['type']</code>), for GET and POST alike;</li>
+<li>it targets the collection route and its <code class="prettyprint">type</code> parameter is exactly one
+of those types - the same strict comparison core's controller makes
+(<code class="prettyprint">in_array( $request['type'], array( 'note', 'reaction' ), true )</code>), for
+GET and POST alike;</li>
 <li>it targets the item route <code class="prettyprint">/wp/v2/comments/&lt;id&gt;</code> and that comment exists
-and is of type <code class="prettyprint">note</code> (any method; core refuses to change a comment's
-type on update).</li>
+and is of one of those types (any method; core refuses to change a
+comment's type on update).</li>
 </ul>
 <p>The route is read from <code class="prettyprint">get_route()</code> and matched the way core matches it:
 case-insensitively, against the same <code class="prettyprint">[\d]+</code> item pattern, and with <code class="prettyprint">$</code>
@@ -356,6 +423,12 @@ the value core will prefer later, since the URL parameters are still empty.</p>
                                             <span class="phpdocumentor-tag-link">1.0.11</span>
                                                                                                         
                                     </dd>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.0.14</span>
+                                                                                                            <section class="phpdocumentor-description"><p>Reactions to notes (WordPress 7.2) count too.</p>
+</section>
+
+                                    </dd>
                         </dl>
 
             <section>
@@ -377,7 +450,7 @@ the value core will prefer later, since the URL parameters are still empty.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="jpkcom-disable-comments.php"><a href="files/jpkcom-disable-comments.html">jpkcom-disable-comments.php</a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">193</span>
+    <span class="phpdocumentor-element-found-in__line">227</span>
 
     </aside>
 
@@ -391,9 +464,15 @@ the value core will prefer later, since the URL parameters are still empty.</p>
         <section class="phpdocumentor-description"><p>Mirrors how <code class="prettyprint">WP_Comment_Query::get_comment_ids()</code> reads the requested
 types: <code class="prettyprint">type</code> and <code class="prettyprint">type__in</code> are merged, and an empty string means &quot;all
 types&quot;. The query counts as a note query only when, after dropping those
-empty entries, exactly <code class="prettyprint">note</code> remains. <code class="prettyprint">all</code>, <code class="prettyprint">comment</code>, an empty type, a
-mix such as <code class="prettyprint">[ 'note', 'comment' ]</code> or a spelling core would not treat as a
-note (<code class="prettyprint">NOTE</code>, <code class="prettyprint">note,comment</code>) do not qualify.</p>
+empty entries, something remains and all of it is a note type
+(<code class="prettyprint">jpkcom_disable_comments_note_types()</code>: <code class="prettyprint">note</code>, and since WordPress 7.2
+<code class="prettyprint">reaction</code>). <code class="prettyprint">all</code>, <code class="prettyprint">comment</code>, an empty type, a mix such as
+<code class="prettyprint">[ 'note', 'comment' ]</code> or a spelling core would not treat as a note type
+(<code class="prettyprint">NOTE</code>, <code class="prettyprint">note,comment</code>) do not qualify.</p>
+<p>WordPress 7.2 reads reactions with type-only queries: the duplicate check
+on creating one, and the cascade that trashes or deletes a note's
+reactions together with the note. Short-circuited, a reaction outlived its
+trashed note, and a deleted note's reactions were reparented to the post.</p>
 </section>
 
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
@@ -422,6 +501,12 @@ note (<code class="prettyprint">NOTE</code>, <code class="prettyprint">note,comm
                             <dd class="phpdocumentor-tag-list__definition">
                                             <span class="phpdocumentor-tag-link">1.0.11</span>
                                                                                                         
+                                    </dd>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.0.14</span>
+                                                                                                            <section class="phpdocumentor-description"><p>Reaction-only and note-plus-reaction queries count too.</p>
+</section>
+
                                     </dd>
                         </dl>
 
@@ -467,6 +552,7 @@ note (<code class="prettyprint">NOTE</code>, <code class="prettyprint">note,comm
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_disable_comments_close_rest_status">jpkcom_disable_comments_close_rest_status()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_disable_comments_is_note_query">jpkcom_disable_comments_is_note_query()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_disable_comments_is_note_request">jpkcom_disable_comments_is_note_request()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_disable_comments_note_types">jpkcom_disable_comments_note_types()</a></li>
                                             </ul>
                 </li>
                     </ul>
