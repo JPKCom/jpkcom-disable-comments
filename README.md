@@ -3,15 +3,15 @@
 **Plugin Name:** JPKCom Disable Comments  
 **Plugin URI:** https://github.com/JPKCom/jpkcom-disable-comments  
 **Description:** Globally disable comments functionality.  
-**Version:** 1.0.13  
+**Version:** 1.0.14  
 **Author:** Jean Pierre Kolb <jpk@jpkc.com>  
 **Author URI:** https://www.jpkc.com  
 **Contributors:** JPKCom  
 **Tags:** Comments, Plugin  
 **Requires at least:** 6.9  
-**Tested up to:** 7.1  
+**Tested up to:** 7.2  
 **Requires PHP:** 8.3  
-**Stable tag:** 1.0.13  
+**Stable tag:** 1.0.14  
 **License:** GPL-2.0-or-later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Update URI:** https://github.com/JPKCom/jpkcom-disable-comments
@@ -25,7 +25,7 @@ Disables the WordPress core functionality for comments for the whole site.
 
 Comment and trackback support is removed from every post type, comments and pings are forced closed, and the Comments screen, admin menu entry and admin-bar node are gone. Beyond that, the plugin closes the routes through which comments otherwise remain visible or reachable: the dashboard shows no comment count and no moderation list, the comment feeds (`/comments/feed/` and `<post>/feed/`) return 404 instead of serving stored comments, every post reports zero comments (so `/feed/` and the Atom feed carry no comment links or counts and themes print no "N comments"), the REST comment endpoints answer 404, and REST post responses report `comment_status` and `ping_status` as `closed`.
 
-Block-editor Notes keep working. Notes (WordPress 6.9+) are stored as comments of type `note` and travel through the same REST routes, so the routes stay registered: a request for notes — the collection with `type=note`, or an existing note by its ID — is handed to WordPress, whose own permission checks decide who may read or write them; every other request on those routes gets the same `rest_no_route` 404 a missing route returns, including a note's route whose `id` parameter names a different comment (`/wp/v2/comments/<note ID>?id=<comment ID>`, or that `id` in the request body, which WordPress would load instead). Because the routes stay registered, the REST index at `/wp-json/` lists them.
+Block-editor Notes keep working. Notes (WordPress 6.9+) are stored as comments of type `note` and travel through the same REST routes, so the routes stay registered: a request for notes — the collection with `type=note`, or an existing note by its ID — is handed to WordPress, whose own permission checks decide who may read or write them. From WordPress 7.2 on the same holds for emoji reactions to notes (`type=reaction`, or an existing reaction by its ID). Every other request on those routes gets the same `rest_no_route` 404 a missing route returns, including a note's route whose `id` parameter names a different comment (`/wp/v2/comments/<note ID>?id=<comment ID>`, or that `id` in the request body, which WordPress would load instead). Because the routes stay registered, the REST index at `/wp-json/` lists them.
 
 Query-string spellings of the comment feeds (`?feed=comments-rss2`, `?p=123&feed=rss2`) are answered with the 404 directly rather than with WordPress' canonical redirect to a pretty URL that would 404 as well. This is deliberate.
 
@@ -46,6 +46,11 @@ Existing comments are not deleted — they stay in the database, out of reach of
 
 
 ## Changelog
+
+### 1.0.14
+* Fixed: on WordPress 7.2 emoji reactions to block editor Notes did not work. WordPress 7.2 stores a reaction as a comment of type `reaction` on the same REST routes as notes; the plugin answered every reaction request with its 404 and emptied WordPress's own reaction queries, so adding and removing a reaction failed, and when a note was trashed or deleted its reactions stayed behind (a deleted note's reaction was moved to the post). From WordPress 7.2 on reactions are treated like notes: requests for them reach WordPress, whose own permission checks decide. Every other request on the comment routes still gets the 404
+* Fixed: a JPKCom plugin installed as a Git worktree or submodule, where `.git` is a file rather than a folder, is now recognised as a version-control checkout and is no longer offered the release package, which would have replaced the working tree. WordPress 7.2's own automatic updater checks the same way (updater 1.5.1)
+* Changed: `Tested up to` raised to WordPress 7.2 (tested against 7.2-RC6), and tested with WP-CLI 3.0.1
 
 ### 1.0.13
 * Added: updates for inactive JPKCom plugins. WordPress never runs the code of a deactivated plugin, so its own updater never ran and it was never offered an update. Every JPKCom plugin now ships updater 1.5.0; one copy answers for all installed JPKCom plugins, active or not, with the update row, the icon and "View details". The SHA-256 check applies to an inactive plugin exactly as to an active one. On multisite, at least one JPKCom plugin must be network-active or active on the main site

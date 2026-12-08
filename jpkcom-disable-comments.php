@@ -3,15 +3,15 @@
 Plugin Name: JPKCom Disable Comments
 Plugin URI: https://github.com/JPKCom/jpkcom-disable-comments
 Description: Globally disable comments functionality.
-Version: 1.0.13
+Version: 1.0.14
 Author: Jean Pierre Kolb <jpk@jpkc.com>
 Author URI: https://www.jpkc.com
 Contributors: JPKCom
 Tags: Comments, Plugin
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.13
+Stable tag: 1.0.14
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Update URI: https://github.com/JPKCom/jpkcom-disable-comments
@@ -30,7 +30,7 @@ if ( ! defined( constant_name: 'WPINC' ) ) {
  * @since 1.0.2
  */
 if ( ! defined( 'JPKCOM_DISABLE_COMMENTS_VERSION' ) ) {
-    define( 'JPKCOM_DISABLE_COMMENTS_VERSION', '1.0.13' );
+    define( 'JPKCOM_DISABLE_COMMENTS_VERSION', '1.0.14' );
 }
 
 
@@ -106,19 +106,44 @@ if ( ! function_exists( function: 'jpkcom_disable_comments_close_rest_status' ) 
     }
 }
 
+if ( ! function_exists( function: 'jpkcom_disable_comments_note_types' ) ) {
+    /**
+     * The comment types that belong to block-editor Notes.
+     *
+     * `note` since WordPress 6.9. WordPress 7.2 adds `reaction`: an emoji
+     * reaction on a note, created with POST `type=reaction` and removed with
+     * DELETE on its item route. Like notes, reactions are left out of every
+     * comment query that does not ask for them, of `comment_count` and of the
+     * feeds, and core lets only users who can edit the post read or write them.
+     * Before 7.2 core has no such type, so it is not let through there.
+     *
+     * @since 1.0.14
+     *
+     * @return list<string> Comment types the REST gate and the query
+     *                      short-circuit let through.
+     */
+    function jpkcom_disable_comments_note_types(): array {
+        return is_wp_version_compatible( '7.2' ) ? array( 'note', 'reaction' ) : array( 'note' );
+    }
+}
+
 if ( ! function_exists( function: 'jpkcom_disable_comments_is_note_request' ) ) {
     /**
      * Whether a REST request on the comment routes is a block-editor Notes request.
      *
      * Notes (core since 6.9) are comments of type `note`, created and read
-     * through `/wp/v2/comments`. A request counts as a note request when
+     * through `/wp/v2/comments`; since WordPress 7.2 their reactions (type
+     * `reaction`) go through the same routes. The types come from
+     * `jpkcom_disable_comments_note_types()`. A request counts as a note request
+     * when
      *
-     * - it targets the collection route and its `type` parameter is exactly
-     *   `note` - the same strict comparison core's controller makes
-     *   (`'note' === $request['type']`), for GET and POST alike;
+     * - it targets the collection route and its `type` parameter is exactly one
+     *   of those types - the same strict comparison core's controller makes
+     *   (`in_array( $request['type'], array( 'note', 'reaction' ), true )`), for
+     *   GET and POST alike;
      * - it targets the item route `/wp/v2/comments/<id>` and that comment exists
-     *   and is of type `note` (any method; core refuses to change a comment's
-     *   type on update).
+     *   and is of one of those types (any method; core refuses to change a
+     *   comment's type on update).
      *
      * The route is read from `get_route()` and matched the way core matches it:
      * case-insensitively, against the same `[\d]+` item pattern, and with `$`
@@ -139,6 +164,7 @@ if ( ! function_exists( function: 'jpkcom_disable_comments_is_note_request' ) ) 
      * Core's own permission checks still decide who may read or write notes.
      *
      * @since 1.0.11
+     * @since 1.0.14 Reactions to notes (WordPress 7.2) count too.
      *
      * @param WP_REST_Request $request The request about to be dispatched.
      * @return bool True for a note request, false for anything else.
@@ -147,7 +173,7 @@ if ( ! function_exists( function: 'jpkcom_disable_comments_is_note_request' ) ) 
         $route = (string) $request->get_route();
 
         if ( 1 === preg_match( '#^/wp/v2/comments/?$#i', $route ) ) {
-            return 'note' === $request->get_param( 'type' );
+            return in_array( $request->get_param( 'type' ), jpkcom_disable_comments_note_types(), true );
         }
 
         if ( 1 !== preg_match( '#^/wp/v2/comments/([\d]+)/?$#i', $route, $matches ) ) {
@@ -170,7 +196,7 @@ if ( ! function_exists( function: 'jpkcom_disable_comments_is_note_request' ) ) 
 
         $comment = get_comment( $comment_id );
 
-        return $comment instanceof WP_Comment && 'note' === $comment->comment_type;
+        return $comment instanceof WP_Comment && in_array( $comment->comment_type, jpkcom_disable_comments_note_types(), true );
     }
 }
 
@@ -181,11 +207,19 @@ if ( ! function_exists( function: 'jpkcom_disable_comments_is_note_query' ) ) {
      * Mirrors how `WP_Comment_Query::get_comment_ids()` reads the requested
      * types: `type` and `type__in` are merged, and an empty string means "all
      * types". The query counts as a note query only when, after dropping those
-     * empty entries, exactly `note` remains. `all`, `comment`, an empty type, a
-     * mix such as `[ 'note', 'comment' ]` or a spelling core would not treat as a
-     * note (`NOTE`, `note,comment`) do not qualify.
+     * empty entries, something remains and all of it is a note type
+     * (`jpkcom_disable_comments_note_types()`: `note`, and since WordPress 7.2
+     * `reaction`). `all`, `comment`, an empty type, a mix such as
+     * `[ 'note', 'comment' ]` or a spelling core would not treat as a note type
+     * (`NOTE`, `note,comment`) do not qualify.
+     *
+     * WordPress 7.2 reads reactions with type-only queries: the duplicate check
+     * on creating one, and the cascade that trashes or deletes a note's
+     * reactions together with the note. Short-circuited, a reaction outlived its
+     * trashed note, and a deleted note's reactions were reparented to the post.
      *
      * @since 1.0.11
+     * @since 1.0.14 Reaction-only and note-plus-reaction queries count too.
      *
      * @param WP_Comment_Query $query The query about to run.
      * @return bool True when only notes are requested.
@@ -202,7 +236,19 @@ if ( ! function_exists( function: 'jpkcom_disable_comments_is_note_query' ) ) {
             )
         );
 
-        return array( 'note' ) === $types;
+        if ( array() === $types ) {
+            return false;
+        }
+
+        $note_types = jpkcom_disable_comments_note_types();
+
+        foreach ( $types as $type ) {
+            if ( ! in_array( $type, $note_types, true ) ) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
 
