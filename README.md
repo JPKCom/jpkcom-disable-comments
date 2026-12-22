@@ -3,7 +3,7 @@
 **Plugin Name:** JPKCom Disable Comments  
 **Plugin URI:** https://github.com/JPKCom/jpkcom-disable-comments  
 **Description:** Globally disable comments functionality.  
-**Version:** 1.0.14  
+**Version:** 1.0.15  
 **Author:** Jean Pierre Kolb <jpk@jpkc.com>  
 **Author URI:** https://www.jpkc.com  
 **Contributors:** JPKCom  
@@ -11,7 +11,7 @@
 **Requires at least:** 6.9  
 **Tested up to:** 7.2  
 **Requires PHP:** 8.3  
-**Stable tag:** 1.0.14  
+**Stable tag:** 1.0.15  
 **License:** GPL-2.0-or-later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Update URI:** https://github.com/JPKCom/jpkcom-disable-comments
@@ -31,6 +31,28 @@ Query-string spellings of the comment feeds (`?feed=comments-rss2`, `?p=123&feed
 
 Existing comments are not deleted — they stay in the database, out of reach of the front end, the feeds and the REST API. Deactivating the plugin makes them visible again.
 
+**What stays closed on single posts:** posts created while the plugin is active, and posts saved with Quick Edit, are stored with comments and pings closed, whatever the discussion settings say. They stay closed after the plugin is deactivated, so old posts do not start to collect comments and spam unnoticed. To reopen them, select the posts in the post list and choose Bulk actions → Edit → Comments: Allow. Posts saved in the block editor keep the value they had.
+
+
+### WooCommerce and other plugins that store records as comments
+
+Some plugins keep internal records in the comments table. WooCommerce stores **order notes** there: status changes, payment confirmations and messages to the customer. These are not public comments and stay visible: on the order screen, in WooCommerce's REST API, and for the customer in My account and order tracking.
+
+**Product reviews are public comments and disappear** together with all others: on the product page, in the review list in wp-admin and in the REST API. Nothing is deleted.
+
+In detail: a comment query runs when it names only types that are not public, such as `order_note` or `action_log`, or when it names no type (or `all`) but one post whose post type visitors cannot view, such as an order; public types are left out of that result. Every other query stays empty: no type or `all` without such a post, a public type, or a mix of public and internal types.
+
+Public types are WordPress' own (`comment`, `pingback`, `trackback`), reviews (`review`, `tutor_course_rating`, `ld_review`), questions and answers (`cr_qna`, `tutor_q_and_a`), wpDiscuz' sticky comments (`wpdiscuz_sticky`) and reactions from other sites (`like`, `repost`, `quote`, `mention`, `webmention`, `bookmark`, `favorite`). If another plugin shows public comments under a type of its own, add that type:
+
+```php
+add_filter( 'jpkcom_disable_comments_public_types', function ( array $types ): array {
+	$types[] = 'my_public_type';
+	return $types;
+} );
+```
+
+WordPress' own types cannot be removed from the list.
+
 
 ### Documentation
 
@@ -46,6 +68,14 @@ Existing comments are not deleted — they stay in the database, out of reach of
 
 
 ## Changelog
+
+### 1.0.15
+* Fixed: WooCommerce order notes were missing on the order screen, in WooCommerce's REST API, in My account and in order tracking, because the plugin emptied every comment query. The notes were never deleted and are back after the update. The same goes for other plugins that keep internal records as comments. Public comments and product reviews stay hidden
+* Added: filter `jpkcom_disable_comments_public_types` to hide the public comment types of another plugin
+* Docs: posts created or saved with Quick Edit while the plugin is active stay closed for comments after it is deactivated, and how to reopen them
+* Fixed: every JPKCom plugin looked up the address of the update server on every page view. That normally takes milliseconds, but while the name service (DNS) of the server did not answer, each plugin delayed every page by up to ten seconds. The lookup now only happens when updates are actually requested (updater 1.5.2)
+* Fixed: after a failed request to the update server, "View details" and a clicked update of a JPKCom plugin were refused for up to an hour with a message about a failed security verification, and `wp plugin update <plugin>` answered "already updated". All three now ask the server again, and say that the update information is not available if that is the reason; `wp plugin update <plugin>` then ends with an error (exit code 1) instead of success. The checksum check of every package is unchanged
+* Added: "Check again" on the Updates screen now also asks for new versions of the JPKCom plugins. Until now a new release could take up to 30 hours to appear there
 
 ### 1.0.14
 * Fixed: on WordPress 7.2 emoji reactions to block editor Notes did not work. WordPress 7.2 stores a reaction as a comment of type `reaction` on the same REST routes as notes; the plugin answered every reaction request with its 404 and emptied WordPress's own reaction queries, so adding and removing a reaction failed, and when a note was trashed or deleted its reactions stayed behind (a deleted note's reaction was moved to the post). From WordPress 7.2 on reactions are treated like notes: requests for them reach WordPress, whose own permission checks decide. Every other request on the comment routes still gets the 404

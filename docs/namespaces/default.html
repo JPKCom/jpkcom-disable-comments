@@ -128,7 +128,7 @@
             <dt class="phpdocumentor-table-of-contents__entry -constant -public">
     <a class="" href="namespaces/default.html#constant_JPKCOM_DISABLE_COMMENTS_VERSION">JPKCOM_DISABLE_COMMENTS_VERSION</a>
     <span>
-        &nbsp;: mixed&nbsp;= &#039;1.0.14&#039;                            </span>
+        &nbsp;: mixed&nbsp;= &#039;1.0.15&#039;                            </span>
 </dt>
 
     </dl>
@@ -170,6 +170,27 @@
 </dt>
 <dd>Whether a comment query asks for notes and nothing else.</dd>
 
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_disable_comments_public_types">jpkcom_disable_comments_public_types()</a>
+    <span>
+                                &nbsp;: array&lt;int, string&gt;    </span>
+</dt>
+<dd>The comment types that count as public discussion and therefore stay hidden.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_disable_comments_is_internal_query">jpkcom_disable_comments_is_internal_query()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
+<dd>Whether a comment query names only internal comment types.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_disable_comments_open_internal_post_query">jpkcom_disable_comments_open_internal_post_query()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
+<dd>Let a query without a type run for a post that visitors cannot view, minus public types.</dd>
+
     </dl>
 
         
@@ -199,7 +220,7 @@
     <span class="phpdocumentor-signature__visibility">public</span>
         <span class="phpdocumentor-signature__type">mixed</span>
     <span class="phpdocumentor-signature__name">JPKCOM_DISABLE_COMMENTS_VERSION</span>
-    = <span class="phpdocumentor-signature__default-value">&#039;1.0.14&#039;</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;1.0.15&#039;</span>
 </code>
 
 
@@ -521,6 +542,211 @@ trashed note, and a deleted note's reactions were reparented to the post.</p>
             </section>
 
 </article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_disable_comments_public_types">
+        jpkcom_disable_comments_public_types()
+        <a href="namespaces/default.html#function_jpkcom_disable_comments_public_types" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="jpkcom-disable-comments.php"><a href="files/jpkcom-disable-comments.html">jpkcom-disable-comments.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">278</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">The comment types that count as public discussion and therefore stay hidden.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_disable_comments_public_types</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;int, string&gt;</span></code>
+
+        <section class="phpdocumentor-description"><p>WordPress plugins also keep internal records as comments: WooCommerce
+stores order notes as type <code class="prettyprint">order_note</code>, Action Scheduler its log as
+<code class="prettyprint">action_log</code>. Those are not comments anybody posted on the site, so a query
+that names only such types runs. The types listed here never do:</p>
+<ul>
+<li>WordPress' own: <code class="prettyprint">comment</code>, <code class="prettyprint">comments</code>, <code class="prettyprint">pings</code>, <code class="prettyprint">pingback</code>, <code class="prettyprint">trackback</code>.
+They are always part of the list.</li>
+<li>Product and course reviews: <code class="prettyprint">review</code> (WooCommerce), <code class="prettyprint">tutor_course_rating</code>
+(Tutor LMS), <code class="prettyprint">ld_review</code> (LearnDash).</li>
+<li>Questions and answers: <code class="prettyprint">cr_qna</code> (Customer Reviews for WooCommerce),
+<code class="prettyprint">tutor_q_and_a</code> (Tutor LMS), and the sticky comments of wpDiscuz
+(<code class="prettyprint">wpdiscuz_sticky</code>).</li>
+<li>Reactions from other sites, stored by ActivityPub and webmention plugins:
+<code class="prettyprint">like</code>, <code class="prettyprint">repost</code>, <code class="prettyprint">quote</code>, <code class="prettyprint">mention</code>, <code class="prettyprint">webmention</code>, <code class="prettyprint">bookmark</code>, <code class="prettyprint">favorite</code>.</li>
+</ul>
+</section>
+
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_disable_comments_public_types_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_disable_comments_public_types_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.0.15</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;int, string&gt;</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Lower-case comment types.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_disable_comments_is_internal_query">
+        jpkcom_disable_comments_is_internal_query()
+        <a href="namespaces/default.html#function_jpkcom_disable_comments_is_internal_query" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="jpkcom-disable-comments.php"><a href="files/jpkcom-disable-comments.html">jpkcom-disable-comments.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">320</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Whether a comment query names only internal comment types.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_disable_comments_is_internal_query</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type"><abbr title="\WP_Comment_Query">WP_Comment_Query</abbr>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$query</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+        <section class="phpdocumentor-description"><p><code class="prettyprint">type</code> and <code class="prettyprint">type__in</code> are merged as <code class="prettyprint">WP_Comment_Query::get_comment_ids()</code>
+does, and empty entries are dropped. The query qualifies when something
+remains and every entry is a type of its own: not a public one
+(<code class="prettyprint">jpkcom_disable_comments_public_types()</code>), not <code class="prettyprint">all</code>, and not another spelling
+of a note type (<code class="prettyprint">jpkcom_disable_comments_is_note_query()</code> decides about those).
+A mix such as <code class="prettyprint">[ 'order_note', 'comment' ]</code> stays closed.</p>
+<p>The database compares types without regard to case, accents and trailing
+spaces, so <code class="prettyprint">Comment</code> finds comments as well. Hence the comparison in lower
+case, and anything but letters, digits, <code class="prettyprint">_</code> and <code class="prettyprint">-</code> does not qualify; that
+covers a comma-separated string, too.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$query</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\WP_Comment_Query">WP_Comment_Query</abbr></span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The query about to run.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_disable_comments_is_internal_query_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_disable_comments_is_internal_query_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.0.15</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>True when only internal types are requested.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_disable_comments_open_internal_post_query">
+        jpkcom_disable_comments_open_internal_post_query()
+        <a href="namespaces/default.html#function_jpkcom_disable_comments_open_internal_post_query" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="jpkcom-disable-comments.php"><a href="files/jpkcom-disable-comments.html">jpkcom-disable-comments.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">369</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Let a query without a type run for a post that visitors cannot view, minus public types.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_disable_comments_open_internal_post_query</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type"><abbr title="\WP_Comment_Query">WP_Comment_Query</abbr>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$query</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+        <section class="phpdocumentor-description"><p>WooCommerce reads the notes a customer sees (My account, order tracking)
+with an empty <code class="prettyprint">type</code> and only the order's ID
+(<code class="prettyprint">WC_Order::get_customer_order_notes()</code>), so no type tells them from a query
+for comments. The post does: orders belong to a post type that is not
+publicly viewable (<code class="prettyprint">shop_order</code>, or <code class="prettyprint">shop_order_placehold</code> with WooCommerce's
+own order tables). Such a query runs, but the public types are added to its
+<code class="prettyprint">type__not_in</code>, so an ordinary comment on such a post stays hidden.</p>
+<p>A query without <code class="prettyprint">post_id</code>, for an unknown post or for a post of a viewable
+type stays closed, whatever that post's status is.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$query</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\WP_Comment_Query">WP_Comment_Query</abbr></span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The query about to run; <code class="prettyprint">type__not_in</code> is extended.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_disable_comments_open_internal_post_query_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_disable_comments_open_internal_post_query_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.0.15</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>True when the query may run.</p>
+</section>
+
+            </section>
+
+</article>
             </section>
 
         
@@ -551,9 +777,12 @@ trashed note, and a deleted note's reactions were reparented to the post.</p>
                 <li>
                     <ul class="phpdocumentor-list -clean">
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_disable_comments_close_rest_status">jpkcom_disable_comments_close_rest_status()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_disable_comments_is_internal_query">jpkcom_disable_comments_is_internal_query()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_disable_comments_is_note_query">jpkcom_disable_comments_is_note_query()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_disable_comments_is_note_request">jpkcom_disable_comments_is_note_request()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_disable_comments_note_types">jpkcom_disable_comments_note_types()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_disable_comments_open_internal_post_query">jpkcom_disable_comments_open_internal_post_query()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_disable_comments_public_types">jpkcom_disable_comments_public_types()</a></li>
                                             </ul>
                 </li>
                     </ul>

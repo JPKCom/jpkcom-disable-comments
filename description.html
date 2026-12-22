@@ -33,6 +33,47 @@ redirect to a pretty URL that would 404 as well. This is deliberate.</p>
 <p>Existing comments are not deleted — they stay in the database, out of
 reach of the front end, the feeds and the REST API. Deactivating the
 plugin makes them visible again.</p>
+<p><strong>What stays closed on single posts:</strong> posts created
+while the plugin is active, and posts saved with Quick Edit, are stored
+with comments and pings closed, whatever the discussion settings say.
+They stay closed after the plugin is deactivated, so old posts do not
+start to collect comments and spam unnoticed. To reopen them, select the
+posts in the post list and choose Bulk actions → Edit → Comments: Allow.
+Posts saved in the block editor keep the value they had.</p>
+<h3
+id="woocommerce-and-other-plugins-that-store-records-as-comments">WooCommerce
+and other plugins that store records as comments</h3>
+<p>Some plugins keep internal records in the comments table. WooCommerce
+stores <strong>order notes</strong> there: status changes, payment
+confirmations and messages to the customer. These are not public
+comments and stay visible: on the order screen, in WooCommerce’s REST
+API, and for the customer in My account and order tracking.</p>
+<p><strong>Product reviews are public comments and disappear</strong>
+together with all others: on the product page, in the review list in
+wp-admin and in the REST API. Nothing is deleted.</p>
+<p>In detail: a comment query runs when it names only types that are not
+public, such as <code>order_note</code> or <code>action_log</code>, or
+when it names no type (or <code>all</code>) but one post whose post type
+visitors cannot view, such as an order; public types are left out of
+that result. Every other query stays empty: no type or <code>all</code>
+without such a post, a public type, or a mix of public and internal
+types.</p>
+<p>Public types are WordPress’ own (<code>comment</code>,
+<code>pingback</code>, <code>trackback</code>), reviews
+(<code>review</code>, <code>tutor_course_rating</code>,
+<code>ld_review</code>), questions and answers (<code>cr_qna</code>,
+<code>tutor_q_and_a</code>), wpDiscuz’ sticky comments
+(<code>wpdiscuz_sticky</code>) and reactions from other sites
+(<code>like</code>, <code>repost</code>, <code>quote</code>,
+<code>mention</code>, <code>webmention</code>, <code>bookmark</code>,
+<code>favorite</code>). If another plugin shows public comments under a
+type of its own, add that type:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_disable_comments_public_types&#39;</span><span class="ot">,</span> <span class="kw">function</span> ( <span class="dt">array</span> <span class="va">$types</span> )<span class="ot">:</span> <span class="dt">array</span> {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">$types</span>[] <span class="op">=</span> <span class="st">&#39;my_public_type&#39;</span><span class="ot">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$types</span><span class="ot">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>} )<span class="ot">;</span></span></code></pre></div>
+<p>WordPress’ own types cannot be removed from the list.</p>
 <h3 id="documentation">Documentation</h3>
 <p><strong>API Documentation:</strong> Complete PHPDoc-generated API
 documentation is available at: <a

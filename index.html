@@ -21,6 +21,71 @@
       vertical-align: middle;
     }
     .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
   </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/simpledotcss/2.3.7/simple.min.css" />
 </head>
@@ -34,7 +99,7 @@
 https://github.com/JPKCom/jpkcom-disable-comments<br />
 <strong>Description:</strong> Globally disable comments
 functionality.<br />
-<strong>Version:</strong> 1.0.14<br />
+<strong>Version:</strong> 1.0.15<br />
 <strong>Author:</strong> Jean Pierre Kolb <a href="mailto:jpk@jpkc.com"
 class="email">jpk@jpkc.com</a><br />
 <strong>Author URI:</strong> https://www.jpkc.com<br />
@@ -43,7 +108,7 @@ class="email">jpk@jpkc.com</a><br />
 <strong>Requires at least:</strong> 6.9<br />
 <strong>Tested up to:</strong> 7.2<br />
 <strong>Requires PHP:</strong> 8.3<br />
-<strong>Stable tag:</strong> 1.0.14<br />
+<strong>Stable tag:</strong> 1.0.15<br />
 <strong>License:</strong> GPL-2.0-or-later<br />
 <strong>License URI:</strong>
 https://www.gnu.org/licenses/gpl-2.0.html<br />
@@ -86,6 +151,47 @@ redirect to a pretty URL that would 404 as well. This is deliberate.</p>
 <p>Existing comments are not deleted — they stay in the database, out of
 reach of the front end, the feeds and the REST API. Deactivating the
 plugin makes them visible again.</p>
+<p><strong>What stays closed on single posts:</strong> posts created
+while the plugin is active, and posts saved with Quick Edit, are stored
+with comments and pings closed, whatever the discussion settings say.
+They stay closed after the plugin is deactivated, so old posts do not
+start to collect comments and spam unnoticed. To reopen them, select the
+posts in the post list and choose Bulk actions → Edit → Comments: Allow.
+Posts saved in the block editor keep the value they had.</p>
+<h3
+id="woocommerce-and-other-plugins-that-store-records-as-comments">WooCommerce
+and other plugins that store records as comments</h3>
+<p>Some plugins keep internal records in the comments table. WooCommerce
+stores <strong>order notes</strong> there: status changes, payment
+confirmations and messages to the customer. These are not public
+comments and stay visible: on the order screen, in WooCommerce’s REST
+API, and for the customer in My account and order tracking.</p>
+<p><strong>Product reviews are public comments and disappear</strong>
+together with all others: on the product page, in the review list in
+wp-admin and in the REST API. Nothing is deleted.</p>
+<p>In detail: a comment query runs when it names only types that are not
+public, such as <code>order_note</code> or <code>action_log</code>, or
+when it names no type (or <code>all</code>) but one post whose post type
+visitors cannot view, such as an order; public types are left out of
+that result. Every other query stays empty: no type or <code>all</code>
+without such a post, a public type, or a mix of public and internal
+types.</p>
+<p>Public types are WordPress’ own (<code>comment</code>,
+<code>pingback</code>, <code>trackback</code>), reviews
+(<code>review</code>, <code>tutor_course_rating</code>,
+<code>ld_review</code>), questions and answers (<code>cr_qna</code>,
+<code>tutor_q_and_a</code>), wpDiscuz’ sticky comments
+(<code>wpdiscuz_sticky</code>) and reactions from other sites
+(<code>like</code>, <code>repost</code>, <code>quote</code>,
+<code>mention</code>, <code>webmention</code>, <code>bookmark</code>,
+<code>favorite</code>). If another plugin shows public comments under a
+type of its own, add that type:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_disable_comments_public_types&#39;</span><span class="ot">,</span> <span class="kw">function</span> ( <span class="dt">array</span> <span class="va">$types</span> )<span class="ot">:</span> <span class="dt">array</span> {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">$types</span>[] <span class="op">=</span> <span class="st">&#39;my_public_type&#39;</span><span class="ot">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$types</span><span class="ot">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>} )<span class="ot">;</span></span></code></pre></div>
+<p>WordPress’ own types cannot be removed from the list.</p>
 <h3 id="documentation">Documentation</h3>
 <p><strong>API Documentation:</strong> Complete PHPDoc-generated API
 documentation is available at: <a
@@ -99,7 +205,38 @@ file. Click ‘Install Now’.</li>
 <li>Click ‘Activate’ to use the plugin right away.</li>
 </ol>
 <h2 id="changelog">Changelog</h2>
-<h3 id="section">1.0.14</h3>
+<h3 id="section">1.0.15</h3>
+<ul>
+<li>Fixed: WooCommerce order notes were missing on the order screen, in
+WooCommerce’s REST API, in My account and in order tracking, because the
+plugin emptied every comment query. The notes were never deleted and are
+back after the update. The same goes for other plugins that keep
+internal records as comments. Public comments and product reviews stay
+hidden</li>
+<li>Added: filter <code>jpkcom_disable_comments_public_types</code> to
+hide the public comment types of another plugin</li>
+<li>Docs: posts created or saved with Quick Edit while the plugin is
+active stay closed for comments after it is deactivated, and how to
+reopen them</li>
+<li>Fixed: every JPKCom plugin looked up the address of the update
+server on every page view. That normally takes milliseconds, but while
+the name service (DNS) of the server did not answer, each plugin delayed
+every page by up to ten seconds. The lookup now only happens when
+updates are actually requested (updater 1.5.2)</li>
+<li>Fixed: after a failed request to the update server, “View details”
+and a clicked update of a JPKCom plugin were refused for up to an hour
+with a message about a failed security verification, and
+<code>wp plugin update &lt;plugin&gt;</code> answered “already updated”.
+All three now ask the server again, and say that the update information
+is not available if that is the reason;
+<code>wp plugin update &lt;plugin&gt;</code> then ends with an error
+(exit code 1) instead of success. The checksum check of every package is
+unchanged</li>
+<li>Added: “Check again” on the Updates screen now also asks for new
+versions of the JPKCom plugins. Until now a new release could take up to
+30 hours to appear there</li>
+</ul>
+<h3 id="section-1">1.0.14</h3>
 <ul>
 <li>Fixed: on WordPress 7.2 emoji reactions to block editor Notes did
 not work. WordPress 7.2 stores a reaction as a comment of type
@@ -119,7 +256,7 @@ release package, which would have replaced the working tree. WordPress
 <li>Changed: <code>Tested up to</code> raised to WordPress 7.2 (tested
 against 7.2-RC6), and tested with WP-CLI 3.0.1</li>
 </ul>
-<h3 id="section-1">1.0.13</h3>
+<h3 id="section-2">1.0.13</h3>
 <ul>
 <li>Added: updates for inactive JPKCom plugins. WordPress never runs the
 code of a deactivated plugin, so its own updater never ran and it was
@@ -142,14 +279,14 @@ the renamed folder. Update information is fetched only for users who can
 update plugins, in WordPress’s update cron and in WP-CLI, never for
 anonymous visitors</li>
 </ul>
-<h3 id="section-2">1.0.12</h3>
+<h3 id="section-3">1.0.12</h3>
 <ul>
 <li>Added: a plugin icon. The update manifest now points WordPress to
 the JPKCom logo, so the Updates screen (Dashboard → Updates) shows it
 next to this plugin instead of the generic pattern wordpress.org
 generates from the slug</li>
 </ul>
-<h3 id="section-3">1.0.11</h3>
+<h3 id="section-4">1.0.11</h3>
 <ul>
 <li>Fixed: block-editor Notes stopped working with this plugin active.
 Notes are comments of type <code>note</code>, read and written through
@@ -190,7 +327,7 @@ empty 200</li>
 answering 404 directly instead of WordPress’ canonical redirect is
 documented as deliberate</li>
 </ul>
-<h3 id="section-4">1.0.10</h3>
+<h3 id="section-5">1.0.10</h3>
 <ul>
 <li>Security: the plugin header now carries
 <code>Update URI: https://github.com/JPKCom/jpkcom-disable-comments</code>.
@@ -209,7 +346,7 @@ GitHub release and verifies its SHA-256 before running it, instead of
 executing whatever phpdoc.org serves that day. No effect on the shipped
 plugin</li>
 </ul>
-<h3 id="section-5">1.0.9</h3>
+<h3 id="section-6">1.0.9</h3>
 <ul>
 <li>Fixed: existing comments were still publicly readable through the
 comment feeds. <code>/comments/feed/</code> and
@@ -253,7 +390,7 @@ re-open them</li>
 the new callbacks; CI runs it on every pull request and push to
 <code>main</code></li>
 </ul>
-<h3 id="section-6">1.0.8</h3>
+<h3 id="section-7">1.0.8</h3>
 <ul>
 <li>Fixed: the update manifest no longer reports
 <code>network: true</code> for this plugin. The generator defaulted a
@@ -269,7 +406,7 @@ repository are now English throughout, and the developer notes in
 <code>CLAUDE.md</code> were translated and trimmed. No effect on the
 shipped plugin</li>
 </ul>
-<h3 id="section-7">1.0.7</h3>
+<h3 id="section-8">1.0.7</h3>
 <ul>
 <li>Changed: <code>Tested up to</code> raised to WordPress 7.1</li>
 <li>Changed: the bundled updater’s runtime floor now matches the
@@ -281,7 +418,7 @@ and <code>tested</code> now say 6.9 and 7.1. They only apply when the
 README metadata cannot be read, but a stale fallback would have
 published a minimum the plugin no longer supports</li>
 </ul>
-<h3 id="section-8">1.0.6</h3>
+<h3 id="section-9">1.0.6</h3>
 <ul>
 <li>Added: plugin banners (<code>assets/banner-1544x500.avif</code>,
 <code>assets/banner-772x250.avif</code>) — a plain <code>#3c4955</code>
@@ -289,7 +426,7 @@ surface with no lettering. The update manifest already advertised these
 two URLs, but nothing was published under them, so the plugin card in
 wp-admin had a broken banner</li>
 </ul>
-<h3 id="section-9">1.0.5</h3>
+<h3 id="section-10">1.0.5</h3>
 <ul>
 <li>CI: the release step no longer copies the staging directory into
 itself, so the ZIP has no empty
@@ -303,7 +440,7 @@ to full commit SHAs</li>
 <li>CI: security and regression tests now run on every pull request,
 where a plugin has them</li>
 </ul>
-<h3 id="section-10">1.0.4</h3>
+<h3 id="section-11">1.0.4</h3>
 <ul>
 <li>Security: update packages are now verified <em>before</em>
 installation — the verified file is handed to WordPress instead of being
@@ -328,11 +465,11 @@ instead of being retried on every admin request</li>
 <li>Added: CI workflow on every pull request (PHP lint, named-argument
 check, YAML validation, action-pinning guard)</li>
 </ul>
-<h3 id="section-11">1.0.3</h3>
+<h3 id="section-12">1.0.3</h3>
 <ul>
 <li>Docs: linked the published PHPDoc API documentation</li>
 </ul>
-<h3 id="section-12">1.0.2</h3>
+<h3 id="section-13">1.0.2</h3>
 <ul>
 <li>Added secure self-hosted plugin updates via GitHub with SHA256
 checksum verification</li>
@@ -347,11 +484,11 @@ gh-pages on release</li>
 <li>Hardening: enabled <code>declare(strict_types=1)</code> and tidied
 the REST endpoint loop</li>
 </ul>
-<h3 id="section-13">1.0.1</h3>
+<h3 id="section-14">1.0.1</h3>
 <ul>
 <li>Removed REST API endpoint for comments</li>
 </ul>
-<h3 id="section-14">1.0.0</h3>
+<h3 id="section-15">1.0.0</h3>
 <ul>
 <li>Initial Release</li>
 </ul>
