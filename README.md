@@ -31,6 +31,28 @@ Query-string spellings of the comment feeds (`?feed=comments-rss2`, `?p=123&feed
 
 Existing comments are not deleted — they stay in the database, out of reach of the front end, the feeds and the REST API. Deactivating the plugin makes them visible again.
 
+**What stays closed on single posts:** posts created while the plugin is active, and posts saved with Quick Edit, are stored with comments and pings closed, whatever the discussion settings say. They stay closed after the plugin is deactivated, so old posts do not start to collect comments and spam unnoticed. To reopen them, select the posts in the post list and choose Bulk actions → Edit → Comments: Allow. Posts saved in the block editor keep the value they had.
+
+
+### WooCommerce and other plugins that store records as comments
+
+Some plugins keep internal records in the comments table. WooCommerce stores **order notes** there: status changes, payment confirmations and messages to the customer. These are not public comments and stay visible: on the order screen, in WooCommerce's REST API, and for the customer in My account and order tracking.
+
+**Product reviews are public comments and disappear** together with all others: on the product page, in the review list in wp-admin and in the REST API. Nothing is deleted.
+
+In detail: a comment query runs when it names only types that are not public, such as `order_note` or `action_log`, or when it names no type but one post whose post type visitors cannot view, such as an order; public types are left out of that result. Every other query stays empty: no type and no such post, `all`, a public type, or a mix of public and internal types.
+
+Public types are WordPress' own (`comment`, `pingback`, `trackback`), reviews (`review`, `tutor_course_rating`) and reactions from other sites (`like`, `repost`, `quote`, `mention`, `webmention`, `bookmark`, `favorite`). If another plugin shows public comments under a type of its own, add that type:
+
+```php
+add_filter( 'jpkcom_disable_comments_public_types', function ( array $types ): array {
+	$types[] = 'my_public_type';
+	return $types;
+} );
+```
+
+WordPress' own types cannot be removed from the list.
+
 
 ### Documentation
 
@@ -46,6 +68,11 @@ Existing comments are not deleted — they stay in the database, out of reach of
 
 
 ## Changelog
+
+### 1.0.15 (unreleased)
+* Fixed: WooCommerce order notes were missing on the order screen, in WooCommerce's REST API, in My account and in order tracking, because the plugin emptied every comment query. The notes were never deleted and are back after the update. The same goes for other plugins that keep internal records as comments. Public comments and product reviews stay hidden
+* Added: filter `jpkcom_disable_comments_public_types` to hide the public comment types of another plugin
+* Docs: posts created or saved with Quick Edit while the plugin is active stay closed for comments after it is deactivated, and how to reopen them
 
 ### 1.0.14
 * Fixed: on WordPress 7.2 emoji reactions to block editor Notes did not work. WordPress 7.2 stores a reaction as a comment of type `reaction` on the same REST routes as notes; the plugin answered every reaction request with its 404 and emptied WordPress's own reaction queries, so adding and removing a reaction failed, and when a note was trashed or deleted its reactions stayed behind (a deleted note's reaction was moved to the post). From WordPress 7.2 on reactions are treated like notes: requests for them reach WordPress, whose own permission checks decide. Every other request on the comment routes still gets the 404

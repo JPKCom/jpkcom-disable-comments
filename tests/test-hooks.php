@@ -17,6 +17,8 @@
  *               note-query pass-through, comment counts.
  * @since 1.0.14 Reactions to notes (WordPress 7.2) pass the gate and the query
  *               short-circuit like notes; before 7.2 they do not.
+ * @since 1.0.15 Queries for internal comment types (WooCommerce order notes) pass the
+ *               short-circuit; public types, mixes and queries without a type do not.
  */
 
 declare(strict_types=1);
@@ -211,6 +213,36 @@ if ( ! function_exists( function: 'is_wp_version_compatible' ) ) {
     /** Core strips -alpha/-beta/-RC suffixes before comparing; the stub is only fed plain versions. */
     function is_wp_version_compatible( mixed $required ): bool {
         return version_compare( $GLOBALS['jpkcom_wp_version'], (string) $required, '>=' );
+    }
+}
+
+/** Callback the stubbed apply_filters() runs for `jpkcom_disable_comments_public_types`, or null. */
+$GLOBALS['jpkcom_public_types_filter'] = null;
+
+if ( ! function_exists( function: 'apply_filters' ) ) {
+    function apply_filters( string $hook, mixed $value, mixed ...$args ): mixed {
+        $callback = $hook === 'jpkcom_disable_comments_public_types' ? $GLOBALS['jpkcom_public_types_filter'] : null;
+
+        return $callback === null ? $value : $callback( $value, ...$args );
+    }
+}
+
+if ( ! function_exists( function: 'absint' ) ) {
+    function absint( mixed $value ): int {
+        return abs( (int) $value );
+    }
+}
+
+if ( ! function_exists( function: 'get_post_type' ) ) {
+    /** 70 is an order as WooCommerce's own order tables leave it in the posts table, 71 a product. */
+    function get_post_type( mixed $post = null ): string|false {
+        return array( 70 => 'shop_order_placehold', 71 => 'product' )[ (int) $post ] ?? false;
+    }
+}
+
+if ( ! function_exists( function: 'is_post_type_viewable' ) ) {
+    function is_post_type_viewable( mixed $post_type ): bool {
+        return $post_type === 'product';
     }
 }
 
@@ -469,6 +501,68 @@ if ( $pre_query !== array() ) {
         'a note query keeps a value an earlier filter supplied',
         $pre_query[0][0]( array( 'kept' ), $earlier ) === array( 'kept' )
     );
+
+    /*
+     * Internal records stored as comments. Up to 1.0.14 every query that was not
+     * for notes came back empty, so a WooCommerce order showed no notes although
+     * they were in the database (measured with WooCommerce 11.4.1).
+     */
+    jpkcom_check( 'an order note query runs', $passes( array( 'type' => 'order_note' ) ) === null );
+    jpkcom_check( 'an order note query for one order runs', $passes( array( 'type' => 'order_note', 'post_id' => 70 ) ) === null );
+    jpkcom_check( 'an order note count query runs', $passes( array( 'type' => 'order_note', 'count' => true ) ) === null );
+    jpkcom_check( 'a query for two internal types runs', $passes( array( 'type__in' => array( 'order_note', 'action_log' ) ) ) === null );
+    jpkcom_check( 'an order note + note query runs', $passes( array( 'type' => 'note', 'type__in' => array( 'order_note' ) ) ) === null );
+
+    foreach (
+        array(
+            'type review'                           => array( 'type' => 'review' ),
+            'type Review (the database ignores case)' => array( 'type' => 'Review' ),
+            'type Comment'                          => array( 'type' => 'Comment' ),
+            'type "comment " (trailing space)'      => array( 'type' => 'comment ' ),
+            'type with an accent'                   => array( 'type' => "c\u{f3}mment" ),
+            'type comments'                         => array( 'type' => 'comments' ),
+            'type pingback'                         => array( 'type' => 'pingback' ),
+            'type trackback'                        => array( 'type' => 'trackback' ),
+            'type like (ActivityPub)'               => array( 'type' => 'like' ),
+            'type__in [order_note, comment]'        => array( 'type__in' => array( 'order_note', 'comment' ) ),
+            'type order_note + type__in [review]'   => array( 'type' => 'order_note', 'type__in' => array( 'review' ) ),
+            'type__in [order_note, all]'            => array( 'type__in' => array( 'order_note', 'all' ) ),
+            'type "order_note,comment" (string)'    => array( 'type' => 'order_note,comment' ),
+            'a type that is not a string'           => array( 'type' => array( 'order_note', 0 ) ),
+            'a public type on an order'             => array( 'type' => 'comment', 'post_id' => 70 ),
+            'a mix on an order'                     => array( 'type__in' => array( 'order_note', 'comment' ), 'post_id' => 70 ),
+            'no type, post of a public type'        => array( 'post_id' => 71 ),
+            'no type, unknown post'                 => array( 'post_id' => 999 ),
+            'no type, order only in post__in'       => array( 'post__in' => array( 70 ) ),
+        ) as $label => $vars
+    ) {
+        jpkcom_check( sprintf( 'stays short-circuited: %s', $label ), $passes( $vars ) === array() );
+    }
+
+    /*
+     * WC_Order::get_customer_order_notes() asks with an empty type and the order's
+     * ID. The query runs, but without the public types, so a plain comment on the
+     * order is not returned.
+     */
+    foreach ( array( 'no type' => array(), 'type all' => array( 'type' => 'all' ), 'no type, counting' => array( 'count' => true ) ) as $label => $vars ) {
+        $order             = new WP_Comment_Query();
+        $order->query_vars = $vars + array( 'count' => false, 'type' => '', 'type__in' => '', 'type__not_in' => array( 'spamlog' ), 'post_id' => '70' );
+        jpkcom_check( sprintf( 'an order query runs: %s', $label ), $pre_query[0][0]( null, $order ) === null );
+        jpkcom_check(
+            sprintf( 'an order query leaves public types out: %s', $label ),
+            array_diff( array( 'spamlog', 'comment', 'pingback', 'trackback', 'review' ), (array) $order->query_vars['type__not_in'] ) === array()
+                && ! in_array( 'order_note', (array) $order->query_vars['type__not_in'], true )
+        );
+    }
+
+    $GLOBALS['jpkcom_public_types_filter'] = ( static fn ( array $types ): array => array_merge( $types, array( 'Ticket_Reply' ) ) );
+    jpkcom_check( 'the filter adds a public type', $passes( array( 'type' => 'ticket_reply' ) ) === array() );
+    $GLOBALS['jpkcom_public_types_filter'] = ( static fn (): array => array() );
+    jpkcom_check( 'the filter can release review', $passes( array( 'type' => 'review' ) ) === null );
+    jpkcom_check( 'the filter cannot release comment', $passes( array( 'type' => 'comment' ) ) === array() );
+    $GLOBALS['jpkcom_public_types_filter'] = ( static fn (): string => 'broken' );
+    jpkcom_check( 'a filter value that is no list keeps the default', $passes( array( 'type' => 'review' ) ) === array() );
+    $GLOBALS['jpkcom_public_types_filter'] = ( null );
 }
 
 /*

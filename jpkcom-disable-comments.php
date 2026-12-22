@@ -252,6 +252,142 @@ if ( ! function_exists( function: 'jpkcom_disable_comments_is_note_query' ) ) {
     }
 }
 
+if ( ! function_exists( function: 'jpkcom_disable_comments_public_types' ) ) {
+    /**
+     * The comment types that count as public discussion and therefore stay hidden.
+     *
+     * WordPress plugins also keep internal records as comments: WooCommerce
+     * stores order notes as type `order_note`, Action Scheduler its log as
+     * `action_log`. Those are not comments anybody posted on the site, so a query
+     * that names only such types runs. The types listed here never do:
+     *
+     * - WordPress' own: `comment`, `comments`, `pings`, `pingback`, `trackback`.
+     *   They are always part of the list.
+     * - Product and course reviews: `review` (WooCommerce), `tutor_course_rating`
+     *   (Tutor LMS).
+     * - Reactions from other sites, stored by ActivityPub and webmention plugins:
+     *   `like`, `repost`, `quote`, `mention`, `webmention`, `bookmark`, `favorite`.
+     *
+     * @since 1.0.15
+     *
+     * @return list<string> Lower-case comment types.
+     */
+    function jpkcom_disable_comments_public_types(): array {
+        $default = array( 'review', 'tutor_course_rating', 'like', 'repost', 'quote', 'mention', 'webmention', 'bookmark', 'favorite' );
+
+        /**
+         * Filters the comment types that are hidden in addition to WordPress' own.
+         *
+         * Add a type here when a plugin shows public comments of its own under it.
+         * WordPress' own types cannot be removed; without `review` product reviews
+         * can be queried again.
+         *
+         * @since 1.0.15
+         *
+         * @param list<string> $types Comment types treated as public discussion.
+         */
+        $types = apply_filters( 'jpkcom_disable_comments_public_types', $default );
+        $types = array_filter( is_array( $types ) ? $types : $default, static fn ( mixed $type ): bool => is_string( $type ) && '' !== $type );
+
+        return array_values( array_unique( array_merge( array( 'comment', 'comments', 'pings', 'pingback', 'trackback' ), array_map( 'strtolower', $types ) ) ) );
+    }
+}
+
+if ( ! function_exists( function: 'jpkcom_disable_comments_is_internal_query' ) ) {
+    /**
+     * Whether a comment query names only internal comment types.
+     *
+     * `type` and `type__in` are merged as `WP_Comment_Query::get_comment_ids()`
+     * does, and empty entries are dropped. The query qualifies when something
+     * remains and every entry is a type of its own: not a public one
+     * (`jpkcom_disable_comments_public_types()`), not `all`, and not another spelling
+     * of a note type (`jpkcom_disable_comments_is_note_query()` decides about those).
+     * A mix such as `[ 'order_note', 'comment' ]` stays closed.
+     *
+     * The database compares types without regard to case, accents and trailing
+     * spaces, so `Comment` finds comments as well. Hence the comparison in lower
+     * case, and anything but letters, digits, `_` and `-` does not qualify; that
+     * covers a comma-separated string, too.
+     *
+     * @since 1.0.15
+     *
+     * @param WP_Comment_Query $query The query about to run.
+     * @return bool True when only internal types are requested.
+     */
+    function jpkcom_disable_comments_is_internal_query( WP_Comment_Query $query ): bool {
+        $types = array_filter(
+            array_merge(
+                (array) ( $query->query_vars['type'] ?? '' ),
+                (array) ( $query->query_vars['type__in'] ?? '' )
+            ),
+            static fn ( mixed $type ): bool => '' !== $type
+        );
+
+        if ( array() === $types ) {
+            return false;
+        }
+
+        $closed = array_merge( jpkcom_disable_comments_public_types(), array( 'all', 'note', 'reaction' ) );
+
+        foreach ( $types as $type ) {
+            if ( in_array( $type, jpkcom_disable_comments_note_types(), true ) ) {
+                continue;
+            }
+
+            if ( ! is_string( $type ) || 1 !== preg_match( '/\A[A-Za-z0-9_-]+\z/', $type ) || in_array( strtolower( $type ), $closed, true ) ) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}
+
+if ( ! function_exists( function: 'jpkcom_disable_comments_open_internal_post_query' ) ) {
+    /**
+     * Let a query without a type run for a post that visitors cannot view, minus public types.
+     *
+     * WooCommerce reads the notes a customer sees (My account, order tracking)
+     * with an empty `type` and only the order's ID
+     * (`WC_Order::get_customer_order_notes()`), so no type tells them from a query
+     * for comments. The post does: orders belong to a post type that is not
+     * publicly viewable (`shop_order`, or `shop_order_placehold` with WooCommerce's
+     * own order tables). Such a query runs, but the public types are added to its
+     * `type__not_in`, so an ordinary comment on such a post stays hidden.
+     *
+     * A query without `post_id`, for an unknown post or for a post of a viewable
+     * type stays closed, whatever that post's status is.
+     *
+     * @since 1.0.15
+     *
+     * @param WP_Comment_Query $query The query about to run; `type__not_in` is extended.
+     * @return bool True when the query may run.
+     */
+    function jpkcom_disable_comments_open_internal_post_query( WP_Comment_Query $query ): bool {
+        foreach ( array( 'type', 'type__in' ) as $key ) {
+            foreach ( (array) ( $query->query_vars[ $key ] ?? '' ) as $type ) {
+                if ( '' !== $type && 'all' !== $type ) {
+                    return false;
+                }
+            }
+        }
+
+        // Read as WP_Comment_Query reads it.
+        $post_id   = absint( $query->query_vars['post_id'] ?? 0 );
+        $post_type = $post_id > 0 ? get_post_type( $post_id ) : false;
+
+        if ( ! is_string( $post_type ) || '' === $post_type || is_post_type_viewable( $post_type ) ) {
+            return false;
+        }
+
+        $query->query_vars['type__not_in'] = array_values(
+            array_unique( array_merge( array_filter( (array) ( $query->query_vars['type__not_in'] ?? '' ) ), jpkcom_disable_comments_public_types() ) )
+        );
+
+        return true;
+    }
+}
+
 /**
  * Apply the REST status rewrite to every post type.
  *
@@ -353,7 +489,7 @@ add_filter( 'wp_count_comments', static function ( $counts, $post_id ): object {
 }, PHP_INT_MAX, 2 );
 
 /**
- * Short-circuit every comment query.
+ * Short-circuit every query for public comments.
  *
  * `comments_array` only covers the template path. The dashboard Activity widget
  * queries comments straight through `WP_Comment_Query`, which is why the full
@@ -368,15 +504,27 @@ add_filter( 'wp_count_comments', static function ( $counts, $post_id ): object {
  * and core gets the real note count. Notes are not public: core excludes them
  * from every query that does not ask for them, and from `comment_count`.
  *
+ * Internal records other plugins store as comments pass as well, such as
+ * WooCommerce's order notes: a query that names only internal types
+ * (`jpkcom_disable_comments_is_internal_query()`), and a query without a type for
+ * a post visitors cannot view (`jpkcom_disable_comments_open_internal_post_query()`).
+ * Emptied, an order looked as if it had no history although every note was still
+ * written.
+ *
  * @since 1.0.9
  * @since 1.0.11 Note-only queries pass through.
+ * @since 1.0.15 Queries for internal comment types pass through.
  *
  * @param array|int|null   $comment_data Short-circuit value, null by default.
  * @param WP_Comment_Query $query        The query instance.
- * @return array|int|null Empty result set, or the incoming value for a note query.
+ * @return array|int|null Empty result set, or the incoming value for a query that may run.
  */
 add_filter( 'comments_pre_query', static function ( $comment_data, WP_Comment_Query $query ) {
-    if ( jpkcom_disable_comments_is_note_query( $query ) ) {
+    if (
+        jpkcom_disable_comments_is_note_query( $query )
+        || jpkcom_disable_comments_is_internal_query( $query )
+        || jpkcom_disable_comments_open_internal_post_query( $query )
+    ) {
         return $comment_data;
     }
 

@@ -2,7 +2,7 @@
 
 ## Plugin Overview
 
-Globally disables WordPress comment functionality: removes comment and trackback support from all post types, closes comments and pings, hides the admin Comments screen plus the menu and admin-bar entries, keeps the dashboard free of comment counts and moderation lists, 404s the comment feeds, reports zero comments per post, answers the REST API comment endpoints with a 404 for everything except block-editor Notes, and reports `comment_status`/`ping_status` as closed in REST responses. Notes (comments of type `note`, WordPress 6.9+) and, from WordPress 7.2 on, their emoji reactions (type `reaction`) keep working.
+Globally disables WordPress comment functionality: removes comment and trackback support from all post types, closes comments and pings, hides the admin Comments screen plus the menu and admin-bar entries, keeps the dashboard free of comment counts and moderation lists, 404s the comment feeds, reports zero comments per post, answers the REST API comment endpoints with a 404 for everything except block-editor Notes, and reports `comment_status`/`ping_status` as closed in REST responses. Internal records other plugins store as comments (WooCommerce order notes) stay readable. Notes (comments of type `note`, WordPress 6.9+) and, from WordPress 7.2 on, their emoji reactions (type `reaction`) keep working.
 
 - **Text Domain:** `jpkcom-disable-comments` (used by `esc_html__()` in the feed `wp_die()`; no header declared, defaults to slug)
 - **Min PHP:** 8.3 | **Min WP:** 6.9
@@ -22,13 +22,16 @@ Main file (jpkcom-disable-comments.php)
 ├── jpkcom_disable_comments_note_types()        ← named, function_exists-guarded: note (+ reaction on 7.2+)
 ├── jpkcom_disable_comments_is_note_request()   ← named, function_exists-guarded
 ├── jpkcom_disable_comments_is_note_query()     ← named, function_exists-guarded
+├── jpkcom_disable_comments_public_types()      ← named, function_exists-guarded: types that stay hidden (filter of the same name)
+├── jpkcom_disable_comments_is_internal_query() ← named, function_exists-guarded: only internal types named
+├── jpkcom_disable_comments_open_internal_post_query() ← named, function_exists-guarded: no type, but a post of a non-viewable type
 ├── rest_api_init  → attach that filter to rest_prepare_<post_type> for all types
 ├── wp_loaded      → strip comments/trackbacks support from all post types
 ├── admin_init     → redirect edit-comments.php
 ├── comments_open / pings_open  → __return_false        (PHP_INT_MAX)
 ├── comments_array → __return_empty_array               (PHP_INT_MAX)
 ├── wp_count_comments   → zeroed count object           (PHP_INT_MAX)
-├── comments_pre_query  → [] / 0, short-circuits every non-note comment query
+├── comments_pre_query  → [] / 0, short-circuits every query for public comments
 ├── get_comments_number → __return_zero                   (PHP_INT_MAX)
 ├── feed_links_show_comments_feed → __return_false
 ├── template_redirect  → 404 for is_comment_feed() (prio 0)
@@ -49,7 +52,7 @@ Main file (jpkcom-disable-comments.php)
 | `comments_open`, `pings_open` | filter (`PHP_INT_MAX`) | Force closed |
 | `comments_array` | filter (`PHP_INT_MAX`) | Always returns an empty array |
 | `wp_count_comments` | filter (`PHP_INT_MAX`) | Reports every bucket as zero |
-| `comments_pre_query` | filter (`PHP_INT_MAX`, 2 args) | Short-circuits: `0` for counting queries, `[]` otherwise — except queries whose types are all note types (`note`; from WordPress 7.2 also `reaction`), which run untouched |
+| `comments_pre_query` | filter (`PHP_INT_MAX`, 2 args) | Short-circuits: `0` for counting queries, `[]` otherwise — except queries whose types are all note types (`note`; from WordPress 7.2 also `reaction`) or all internal types, which run untouched, and queries without a type for one post of a type visitors cannot view, which run with the public types added to `type__not_in` |
 | `get_comments_number` | filter (`PHP_INT_MAX`) | `__return_zero` |
 | `feed_links_show_comments_feed` | filter | Removes the comment feed discovery links |
 | `template_redirect` | action (prio 0) | 404 for `is_comment_feed()` |
@@ -59,7 +62,15 @@ Main file (jpkcom-disable-comments.php)
 
 A **note request** is the collection route with `type` exactly `note` — or, from WordPress 7.2 on, exactly `reaction` — (GET and POST), or the item route `/wp/v2/comments/<id>` for an existing comment of one of those types (any method) whose request carries no `id` parameter naming a different comment: an `id` in the query string, JSON body or form body must be numeric and equal to the route ID. Everything else — no `type`, `type=comment`/`pingback`/`all`, `NOTE`, `note,comment`, `type[]=note`, a regular, pingback or unknown ID, ID 0, a note's route with `?id=<other comment>` (or that `id` in the body), sub-routes, `OPTIONS` — gets the 404. Core's own permission checks still decide who may read or write notes.
 
+**Internal records (owner decision 2026-12-22):** public comments and product reviews stay hidden, internal comment types (order notes) and the customer's order notes stay visible, identical in JPKCom Harden & Trim (`comments` switch).
+
+- `jpkcom_disable_comments_is_internal_query()`: every requested type (`type` + `type__in`) is a type of its own and none is public. Public are core's types (always), `review`, `tutor_course_rating` and the ActivityPub/webmention types; filter `jpkcom_disable_comments_public_types`. Compared in lower case, and only `[A-Za-z0-9_-]+` qualifies, because the database collation ignores case, accents and trailing spaces: with WooCommerce 11.4.1 in the lab `type => 'Review'`, `'comment '` and `'cómment'` returned the real rows. A mix with a public type, `all`, `NOTE` and comma strings stay closed.
+- `jpkcom_disable_comments_open_internal_post_query()`: `WC_Order::get_customer_order_notes()` passes `type => ''` and the order's `post_id`, nothing else. A query without a type (or `all`) runs when `post_id` names an existing post whose type is not viewable (`is_post_type_viewable()`; `shop_order`, `shop_order_placehold`). The public types go into `type__not_in`, so a plain comment on such a post stays hidden. `post__in` alone does not qualify.
+- The REST gate is unchanged: `/wp/v2/comments` serves notes and reactions only, never `order_note`. WooCommerce has its own routes.
+- Measured 2026-12-22 on WordPress 7.2 with WooCommerce 11.4.1, order tables on and off: order screen, REST order notes v1 to v4, My account and order tracking (guest and customer) show the notes; product page, review screen, WooCommerce and Store API reviews, dashboard, feeds, `/wp/v2/comments` stay empty. The same answers from Harden & Trim and with both active.
+
 **Deliberate, documented:**
+- **Stored status:** with support removed, `get_default_comment_status()` returns `closed` for a new post, and Quick Edit has no comment fields and stores `closed`. The posts stay closed after deactivation. Kept on purpose and documented in the README (decision 2026-12-22): storing `open` meanwhile would open every post written in that time to comments and spam at once.
 - **Query-string comment feeds** (`?feed=comments-rss2`, `?p=N&feed=rss2`) are answered with the 404 by the `template_redirect` guard at priority 0, before `redirect_canonical()` (priority 10) would 301 them to the pretty URL — which would 404 too. Owner decision 2026-10-20: keep.
 - **Route discovery:** the REST index at `/wp-json/` lists the comment routes again since 1.0.11. That is inherent to keeping them registered for Notes; every non-note request on them still gets the 404.
 - **`OPTIONS`** on the comment routes answers the 404 since 1.0.11. With the routes removed (≤ 1.0.10) core's OPTIONS handler (`rest_handle_options_request()`, `rest_pre_dispatch` priority 10) found no route and answered 200 with an empty body.
@@ -157,7 +168,7 @@ Triggered by **pushing a `v*` tag**; the workflow creates the GitHub release aut
 
 ## Tests
 
-`tests/test-hooks.php` runs standalone: it stubs the WordPress functions the main file touches at load time, requires the plugin, then invokes the recorded callbacks. It asserts the hook names and priorities plus the behaviour of `jpkcom_disable_comments_close_rest_status()`, the `wp_count_comments` and `comments_pre_query` callbacks (including the note-only pass-through, and from WordPress 7.2 on reaction-only and note-plus-reaction queries), the `get_comments_number` filter, the support-removal loop (including a post type with `trackbacks` but no `comments`) and the `rest_pre_dispatch` gate — note and non-note requests, reactions to notes on WordPress 7.2 and before it (the stubbed `is_wp_version_compatible()` switches the version), an `id` parameter in the query string, JSON body or form body that overrides the route ID (the stubbed `WP_REST_Request::get_param()` follows core's precedence), the 404's exact shape, case, trailing-slash and trailing-newline spellings. 127 cases. Measured with this suite against the released files: against 1.0.8, 22 of the 127 cases run and 18 fail; against 1.0.10, 56 of the 127 cases run and 15 fail. A case that exercises a hook or function the release does not register is skipped there and counts in neither figure: in both releases the 70 gate-behaviour cases (no `rest_pre_dispatch` gate) and the `get_comments_number` value, against 1.0.8 also the `wp_count_comments`, `comments_pre_query` and REST-rewrite behaviour.
+`tests/test-hooks.php` runs standalone: it stubs the WordPress functions the main file touches at load time, requires the plugin, then invokes the recorded callbacks. It asserts the hook names and priorities plus the behaviour of `jpkcom_disable_comments_close_rest_status()`, the `wp_count_comments` and `comments_pre_query` callbacks (including the note-only pass-through, from WordPress 7.2 on reaction-only and note-plus-reaction queries, internal types such as `order_note`, orders queried without a type, public types in other spellings, mixes, and the filter), the `get_comments_number` filter, the support-removal loop (including a post type with `trackbacks` but no `comments`) and the `rest_pre_dispatch` gate — note and non-note requests, reactions to notes on WordPress 7.2 and before it (the stubbed `is_wp_version_compatible()` switches the version), an `id` parameter in the query string, JSON body or form body that overrides the route ID (the stubbed `WP_REST_Request::get_param()` follows core's precedence), the 404's exact shape, case, trailing-slash and trailing-newline spellings. 161 cases. Measured with this suite against the released files: against 1.0.8, 22 of the 161 cases run and 18 fail; against 1.0.10, 90 of the 161 cases run and 27 fail. A case that exercises a hook or function the release does not register is skipped there and counts in neither figure: in both releases the 70 gate-behaviour cases (no `rest_pre_dispatch` gate) and the `get_comments_number` value, against 1.0.8 also the `wp_count_comments`, `comments_pre_query` and REST-rewrite behaviour.
 
 `tests/test-claims.php` keeps those figures true. It re-runs the suite (once as is, once with the `rest_pre_dispatch` registration dropped, and once against the files of each `v*` tag named above) and fails when a stated figure no longer matches, or when this section or the header of `tests/test-hooks.php` contains any other number (code, versions and the HTTP status 404 aside). The release comparisons need the tags: CI checks out the full history (`fetch-depth: 0`) and fails when a named tag is missing; a local clone without the tags reports them as skipped. CI runs both files on every pull request and push to `main`.
 
