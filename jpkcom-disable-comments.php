@@ -264,7 +264,10 @@ if ( ! function_exists( function: 'jpkcom_disable_comments_public_types' ) ) {
      * - WordPress' own: `comment`, `comments`, `pings`, `pingback`, `trackback`.
      *   They are always part of the list.
      * - Product and course reviews: `review` (WooCommerce), `tutor_course_rating`
-     *   (Tutor LMS).
+     *   (Tutor LMS), `ld_review` (LearnDash).
+     * - Questions and answers: `cr_qna` (Customer Reviews for WooCommerce),
+     *   `tutor_q_and_a` (Tutor LMS), and the sticky comments of wpDiscuz
+     *   (`wpdiscuz_sticky`).
      * - Reactions from other sites, stored by ActivityPub and webmention plugins:
      *   `like`, `repost`, `quote`, `mention`, `webmention`, `bookmark`, `favorite`.
      *
@@ -273,7 +276,7 @@ if ( ! function_exists( function: 'jpkcom_disable_comments_public_types' ) ) {
      * @return list<string> Lower-case comment types.
      */
     function jpkcom_disable_comments_public_types(): array {
-        $default = array( 'review', 'tutor_course_rating', 'like', 'repost', 'quote', 'mention', 'webmention', 'bookmark', 'favorite' );
+        $default = array( 'review', 'tutor_course_rating', 'ld_review', 'cr_qna', 'tutor_q_and_a', 'wpdiscuz_sticky', 'like', 'repost', 'quote', 'mention', 'webmention', 'bookmark', 'favorite' );
 
         /**
          * Filters the comment types that are hidden in addition to WordPress' own.

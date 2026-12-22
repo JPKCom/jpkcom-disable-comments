@@ -40,9 +40,9 @@ Some plugins keep internal records in the comments table. WooCommerce stores **o
 
 **Product reviews are public comments and disappear** together with all others: on the product page, in the review list in wp-admin and in the REST API. Nothing is deleted.
 
-In detail: a comment query runs when it names only types that are not public, such as `order_note` or `action_log`, or when it names no type but one post whose post type visitors cannot view, such as an order; public types are left out of that result. Every other query stays empty: no type and no such post, `all`, a public type, or a mix of public and internal types.
+In detail: a comment query runs when it names only types that are not public, such as `order_note` or `action_log`, or when it names no type (or `all`) but one post whose post type visitors cannot view, such as an order; public types are left out of that result. Every other query stays empty: no type or `all` without such a post, a public type, or a mix of public and internal types.
 
-Public types are WordPress' own (`comment`, `pingback`, `trackback`), reviews (`review`, `tutor_course_rating`) and reactions from other sites (`like`, `repost`, `quote`, `mention`, `webmention`, `bookmark`, `favorite`). If another plugin shows public comments under a type of its own, add that type:
+Public types are WordPress' own (`comment`, `pingback`, `trackback`), reviews (`review`, `tutor_course_rating`, `ld_review`), questions and answers (`cr_qna`, `tutor_q_and_a`), wpDiscuz' sticky comments (`wpdiscuz_sticky`) and reactions from other sites (`like`, `repost`, `quote`, `mention`, `webmention`, `bookmark`, `favorite`). If another plugin shows public comments under a type of its own, add that type:
 
 ```php
 add_filter( 'jpkcom_disable_comments_public_types', function ( array $types ): array {
