@@ -3,7 +3,7 @@
 **Plugin Name:** JPKCom Disable Comments  
 **Plugin URI:** https://github.com/JPKCom/jpkcom-disable-comments  
 **Description:** Globally disable comments functionality.  
-**Version:** 1.0.14  
+**Version:** 1.0.15  
 **Author:** Jean Pierre Kolb <jpk@jpkc.com>  
 **Author URI:** https://www.jpkc.com  
 **Contributors:** JPKCom  
@@ -11,7 +11,7 @@
 **Requires at least:** 6.9  
 **Tested up to:** 7.2  
 **Requires PHP:** 8.3  
-**Stable tag:** 1.0.14  
+**Stable tag:** 1.0.15  
 **License:** GPL-2.0-or-later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Update URI:** https://github.com/JPKCom/jpkcom-disable-comments
@@ -69,7 +69,7 @@ WordPress' own types cannot be removed from the list.
 
 ## Changelog
 
-### 1.0.15 (unreleased)
+### 1.0.15
 * Fixed: WooCommerce order notes were missing on the order screen, in WooCommerce's REST API, in My account and in order tracking, because the plugin emptied every comment query. The notes were never deleted and are back after the update. The same goes for other plugins that keep internal records as comments. Public comments and product reviews stay hidden
 * Added: filter `jpkcom_disable_comments_public_types` to hide the public comment types of another plugin
 * Docs: posts created or saved with Quick Edit while the plugin is active stay closed for comments after it is deactivated, and how to reopen them
